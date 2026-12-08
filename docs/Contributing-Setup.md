@@ -77,6 +77,8 @@ Playwright tests for the live site and the administration live in `tests/e2e`; t
 
 To generate large import files (CSV, TSV, NDJSON, JSON, XLSX; gzipped or zipped) for performance tests, see [`tests/Kentico.Xperience.Labs.ContactsImporter.Admin.DataGenerator/README.md`](../tests/Kentico.Xperience.Labs.ContactsImporter.Admin.DataGenerator/README.md).
 
+Sample files for users are the e2e fixtures in `tests/e2e/fixtures`, documented in [Sample data](./Sample-Data.md). Do not add sample files elsewhere.
+
 ## Development Workflow
 
 1. Create a new branch with one of the following prefixes

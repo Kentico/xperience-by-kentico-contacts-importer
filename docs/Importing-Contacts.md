@@ -6,6 +6,7 @@ How to import contacts with the **Contacts Importer (Labs)** application. For in
 
 - You need the **View** and **Import contacts** permissions of the application. To add contacts to a recipient list or record consent, you also need **Confirm consent for imported contacts**. See [Permissions](./Setup.md#permissions).
 - Clean data works best: one row per contact. See [Duplicate rows](#duplicate-rows).
+- To try the importer first, use a file from [Sample data](./Sample-Data.md).
 - Large imports take time. Run them outside busy hours, keep the browser tab open, and do not import while the application is being deployed.
 - To add contacts to a recipient list, create the list first (**Recipient lists** application). To record consent, create a dedicated consent first (**Data protection** application). See [Consent agreements](#consent-agreements).
 
