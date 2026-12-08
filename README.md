@@ -100,6 +100,10 @@ dotnet add package --prerelease Kentico.Xperience.Labs.ContactsImporter.Admin
 
 View the [Usage Guide](./docs/Usage-Guide.md) for more detailed instructions.
 
+## Sample Data
+
+Want to try the importer? Download a sample file from [Sample data](./docs/Sample-Data.md).
+
 ## Contributing
 
 To see the guidelines for Contributing to Kentico open source software, please see [Kentico's `CONTRIBUTING.md`](https://github.com/Kentico/.github/blob/main/CONTRIBUTING.md) for more information and follow the [Kentico's `CODE_OF_CONDUCT`](https://github.com/Kentico/.github/blob/main/CODE_OF_CONDUCT.md).
