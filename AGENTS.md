@@ -4,7 +4,7 @@
 
 Xperience by Kentico Labs: Contacts Importer (Kentico Labs family, library): lets marketers import contacts from CSV, Excel, and JSON files into Xperience by Kentico, with deduplication, dry runs, and recipient list assignment.
 
-This repository was created from the Kentico repository template, the starting point for Xperience by Kentico integrations, Kentico Labs projects, example projects, and community libraries. The template supplied the first commit: build and CI setup, agent skills, the DancingGoat sample, and the Aspire host. GitHub does not sync template changes afterwards; this content is now the repository's own.
+This repository was created from the Kentico repository template, the starting point for Xperience by Kentico integrations, Kentico Labs projects, example projects, and community libraries. The template supplied the first commit: build and CI setup, agent skills, the DancingGoat sample, and the Aspire host. GitHub does not sync template changes afterwards; this content is now the repository's own. The `update-template` skill brings in newer template releases where they fit; `.config/template.json` (created on its first run) records the last one adopted, the setup choices, and changes skipped on purpose. Run it every month or two, or when the user asks.
 
 - `src/` – `Kentico.Xperience.Labs.ContactsImporter.Admin` (service registration and the Xperience administration extension, with a React client in `Client/`), published as a single NuGet package
 - `tests/` – NUnit unit tests in `Kentico.Xperience.Labs.ContactsImporter.Admin.Tests`; Playwright e2e tests in `tests/e2e`
@@ -16,6 +16,7 @@ Skills in `.claude/skills/`:
 
 - `setup-local` – local environment (SQL Server, database, secrets, npm, Playwright)
 - `update-xperience` – Xperience version updates
+- `update-template` – adopt changes from newer releases of the template
 - `create-pull-request` – create or update the pull request for the current branch
 - `design-conventions` – DancingGoat UI and copy
 
