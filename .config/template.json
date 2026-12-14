@@ -1,7 +1,7 @@
 {
   "template": "Kentico/repo-template-xperience",
-  "version": "v2.1.0",
-  "commit": "fd42b861024077cce1fd65327cbe59a99ea6e9dc",
+  "version": "v2.1.1",
+  "commit": "1828d332412d157809f3ada2aa335b3ffd59c754",
   "setup": {
     "family": "Labs",
     "name": "ContactsImporter",

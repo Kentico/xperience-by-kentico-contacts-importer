@@ -5,7 +5,7 @@ description: Check the Kentico repository template this repository was created f
 
 Brings changes from newer releases of the template (`Kentico/repo-template-xperience`) into this repository. `.config/template.json` records the last template commit and release adopted, the setup choices, and changes skipped on purpose. You decide per change whether it fits this project; most releases touch only a few files. Each step ends on its completion criterion; move on only when it holds.
 
-This repository was not created from the template: its history starts in 2023, and commit `afb9e6c` ("Align repo to Xperience repo template (Labs)", 2026-11-16) rebuilt it on the template by hand. This skill was added later, from template release `v2.1.0` (commit `fd42b86`), and adapted here (steps 2, 4, 6, 10, and `-RepoStart` in `Find-TemplateBaseline.ps1`).
+This repository was not created from the template: its history starts in 2023, and commit `afb9e6c` ("Align repo to Xperience repo template (Labs)", 2026-11-16) rebuilt it on the template by hand. This skill was added later, from template release `v2.1.0` (commit `fd42b86`), updated to `v2.1.1`, and adapted here (steps 2, 4, 6, 10, and `-RepoStart` in `Find-TemplateBaseline.ps1`).
 
 ## 1. Check the starting state
 
@@ -101,6 +101,7 @@ For each release, oldest first (`<from>` is the previous release, or the baselin
 3. See what each changed file means here. The script renders the template's files with this repository's names, in a folder outside the repository, and merges each change into this repository's copy without changing it:
    `./.claude/skills/update-template/scripts/Compare-TemplateFiles.ps1 -Template $tmpl -Base <from> -Target <tag>`
    It lists a status per file (the script's header explains each) and writes `<path>.base`, `.target`, and `.merged` to its output folder. Read the rendered change with `git diff --no-index <out>/<path>.base <out>/<path>.target`.
+   When the `setup-repo` skill changed in the release, the script also runs each side's own `Rename-Template.ps1` with this repository's `setup` choices, and lists files whose setup result changed though the template file did not (Source `setup`; for example, ruleset bypass modes). This takes a little longer. Review them like any other change; the pull request that changed `setup-repo` explains why.
 4. Decide per change, and note the reason:
    - **adopt**: it fits as is
    - **adapt**: it fits, but this repository's names or local changes need a different form
