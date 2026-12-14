@@ -1,0 +1,32 @@
+{
+  "template": "Kentico/repo-template-xperience",
+  "version": "v2.1.1",
+  "commit": "1828d332412d157809f3ada2aa335b3ffd59c754",
+  "setup": {
+    "family": "Labs",
+    "name": "ContactsImporter",
+    "displayName": "Contacts Importer",
+    "example": false,
+    "noAdmin": false,
+    "gitHubOrg": "Kentico",
+    "repoSlug": "xperience-by-kentico-contacts-importer",
+    "author": null
+  },
+  "skipped": [
+    {
+      "release": "v1.0.0",
+      "change": "Xperience Continuous Integration repository for DancingGoat (examples/DancingGoat/App_Data/CIRepository, committed CMSHashStringSalt, Initialize-Database CI restore and -NoContinuousIntegration, CI e2e -Configuration Release, update-xperience steps 1, 3, 7 temporary-database flow, setup-local and docs CI sections)",
+      "reason": "Repository never adopted Xperience CI for DancingGoat (template commit 23b3c82, before its template alignment); the sample database comes from dbmanager and the e2e specs, and contacts are not CI objects"
+    },
+    {
+      "release": "v1.1.2",
+      "change": "Custom object types: docs section, scripts/Update-ObjectTypeClasses.ps1, AGENTS.md and DancingGoat AGENTS.md notes (also v1.1.3 #33, v1.2.1 #44, v2.0.0 #64)",
+      "reason": "Library has no custom object types; adopt if it adds one"
+    },
+    {
+      "release": "v1.2.3",
+      "change": "Library settings root key KenticoLabsContactsImporter",
+      "reason": "Root key ContactsImporter was released before the convention; kept and noted in docs/Contributing-Setup.md"
+    }
+  ]
+}

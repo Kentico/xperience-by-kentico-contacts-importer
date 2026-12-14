@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 // SQL Server ("Sql:UseExistingServer" in appsettings.json, AppHost user secrets, or environment):
 //   true  (default) DancingGoat uses its own connection string and salt from user secrets
 //                   (scripts/Initialize-Database.ps1 or the setup-local skill)
-//   false           a persistent SQL Server container; the database is created on first run
+//   false           a persistent Azure SQL Database container; the database is created on first run
 //
 // Mailpit ("Mail:UseExistingServer", same sources):
 //   true  (default) DancingGoat sends to the machine-wide Mailpit from its appsettings (localhost:1025),
@@ -19,7 +19,9 @@ var repositoryRoot = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..
 var dancingGoat = builder.AddDotnetProject("dancinggoat", Path.Combine(repositoryRoot, "examples", "DancingGoat", "DancingGoat.csproj"))
     .WithUrls(context =>
     {
-        if (context.Urls.FirstOrDefault(url => url.Endpoint?.EndpointName == "http") is { } site)
+        // HTTPS when DancingGoat's launch profile has an https URL (see "HTTPS" in docs/Contributing-Setup.md)
+        if ((context.Urls.FirstOrDefault(url => url.Endpoint?.EndpointName == "https")
+            ?? context.Urls.FirstOrDefault(url => url.Endpoint?.EndpointName == "http")) is { } site)
         {
             site.DisplayText = "Live site";
             context.Urls.Add(new() { Url = $"{site.Url.TrimEnd('/')}/admin", DisplayText = "Administration", Endpoint = site.Endpoint });
@@ -46,7 +48,10 @@ if (!builder.Configuration.GetValue("Sql:UseExistingServer", true))
 {
     const string databaseName = "xperience-by-kentico-contacts-importer";
 
+    // The Azure SQL Database container (public preview) in place of the default SQL Server image: Xperience
+    // SaaS runs on Azure SQL Database. Only a :latest tag is published.
     var sql = builder.AddSqlServer("sql")
+        .WithImage("mssql/azure-sql-db-server", "latest")
         .WithDataVolume()
         .WithLifetime(ContainerLifetime.Persistent);
 
@@ -88,20 +93,26 @@ if (!builder.Configuration.GetValue("Sql:UseExistingServer", true))
         .WaitForCompletion(databaseInit);
 }
 
-// Admin client webpack dev server (DancingGoat's Development settings use Proxy mode). Its port is
-// the Proxy entry's in DancingGoat's appsettings.Development.json (webpack.config.js devServer.port matches).
-var adminClientPort = new ConfigurationBuilder()
+// Admin client webpack dev server (DancingGoat's Development settings use Proxy mode). Its port and
+// scheme are the Proxy entry's in DancingGoat's appsettings.Development.json: "Port" (webpack.config.js
+// devServer.port matches) and "UseSSL" (true: HTTPS with the ASP.NET Core dev certificate, through
+// ADMIN_CLIENT_HTTPS; needed when DancingGoat runs over HTTPS).
+var adminClientSettings = new ConfigurationBuilder()
     .AddJsonFile(Path.Combine(repositoryRoot, "examples", "DancingGoat", "appsettings.Development.json"))
     .Build()
-    .GetSection("CMSAdminClientModuleSettings").GetChildren().Single()
-    .GetValue<int>("Port");
+    .GetSection("CMSAdminClientModuleSettings").GetChildren().Single();
+var adminClientPort = adminClientSettings.GetValue<int>("Port");
+var adminClientHttps = adminClientSettings.GetValue<bool>("UseSSL");
 
 var adminClient = builder.AddJavaScriptApp("admin-client", Path.Combine(repositoryRoot, "src", "Kentico.Xperience.Labs.ContactsImporter.Admin", "Client"), "start")
     .WithNpm(install: true)
-    // webpack-dev-server owns the port, so no Aspire proxy
-    .WithHttpEndpoint(port: adminClientPort, isProxied: false)
-    // The dev server serves /entry.js once the bundle is built
-    .WithHttpHealthCheck("/entry.js");
+    .WithEnvironment("ADMIN_CLIENT_HTTPS", adminClientHttps ? "true" : "false");
+
+// webpack-dev-server owns the port, so no Aspire proxy. It serves /entry.js once the bundle is built.
+// The HTTPS health check needs the trusted dev certificate (dotnet dev-certs https --trust).
+adminClient = adminClientHttps
+    ? adminClient.WithHttpsEndpoint(port: adminClientPort, isProxied: false).WithHttpHealthCheck("/entry.js", endpointName: "https")
+    : adminClient.WithHttpEndpoint(port: adminClientPort, isProxied: false).WithHttpHealthCheck("/entry.js");
 
 // Admin pages that load the client bundle fail until the dev server serves it
 dancingGoat.WaitFor(adminClient);
