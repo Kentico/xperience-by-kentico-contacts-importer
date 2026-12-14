@@ -10,6 +10,7 @@ The exact .NET SDK version in `global.json`
 
 - <https://dotnet.microsoft.com/en-us/download/dotnet/10.0>
 - The version is pinned (`rollForward: disable`) because the committed NuGet lock files depend on it. To move to a newer SDK, change `global.json` and run `dotnet restore --force-evaluate`, then commit both.
+- Central package transitive pinning is enabled only for `examples/` and `tests/`, so security pins apply to projects run here without adding transitive dependencies to published libraries in `src/`. Their lock files still record the resolved dependencies.
 
 ### Node.js Runtime
 
@@ -17,11 +18,40 @@ The exact .NET SDK version in `global.json`
 - [NVM for Windows](https://github.com/coreybutler/nvm-windows) or [NVM for macOS](https://github.com/nvm-sh/nvm) to manage multiple installed versions of Node.js
 - See `engines` in `src/Kentico.Xperience.Labs.ContactsImporter.Admin/Client/package.json` for specific version requirements
 
+### Aspire CLI
+
+- [Aspire CLI](https://aspire.dev/get-started/install-cli/): runs the sample site with its dev servers ([Run with Aspire](#run-with-aspire)) and the `aspire` MCP server AI agents use. Without it, run `dotnet run --project examples/DancingGoat`.
+
+### GitHub CLI
+
+- [GitHub CLI](https://cli.github.com/), authenticated with access to the repository; used by repository checks and the `create-pull-request` and `update-template` skills
+
+#### Minimum package age
+
+Each npm folder's `.npmrc` sets `min-release-age=3`: npm resolves only versions published at least 3 days ago, so a compromised or broken release is usually caught and pulled first. Dependabot version updates wait the same 3 days (`cooldown` in `.github/dependabot.yml`).
+
+Dependabot security updates skip both, so a merged security fix can lock a version newer than 3 days. `npm ci` and `npm install` still work. `npm update`, or an install that re-resolves that package, fails with `notarget`. Wait until the version is 3 days old, or add the package to `min-release-age-exclude` in that `.npmrc` and remove it again once it is.
+
+The admin client `.npmrc` excludes `@kentico/*` permanently: those versions change only through the `update-xperience` skill, which takes a new Xperience release on the day it ships (Dependabot ignores them).
+
 ### Database
 
-SQL Server 2025 recommended (Xperience 32 deprecates SQL Server 2019 and 2022, which still work)
+The [Azure SQL Database container](https://microsoft.github.io/azure-sql-dev-hub/container/get-started.html) (recommended), SQL Server 2025 (installed, or the [Docker image](https://mcr.microsoft.com/en-us/artifact/mar/mssql/server)), or another version Xperience supports. Xperience 32 deprecates SQL Server 2019 and 2022; see [System requirements](https://docs.kentico.com/documentation/developers-and-admins/installation/system-requirements).
 
-- [SQL Server Linux](https://learn.microsoft.com/en-us/sql/linux/install-upgrade/setup?view=sql-server-ver15)
+The Azure SQL Database container runs the engine Xperience SaaS uses, with SQL Server 2025's T-SQL (compatibility level 170). CI uses it too. It needs Docker (Windows through WSL2, macOS, or Linux; x64 or ARM64) with 4 GB of memory for the Docker VM.
+
+One server serves every Xperience project on the machine: each project's database has its own name. If you already run one (a container or a local install), use it. Otherwise start one on a free port; 1433 is the default, but pick another if a SQL Server already listens there:
+
+```powershell
+$port = 1433
+docker run -d --name xperience-sql --restart unless-stopped -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=Pass@12345 -p "127.0.0.1:${port}:1433" -p "[::1]:${port}:1433" -v xperience-sql-data:/var/opt/mssql mcr.microsoft.com/mssql/azure-sql-db-server:latest
+```
+
+With a port other than 1433, pass `-ServerName "localhost,$port"` to `scripts/Initialize-Database.ps1` (see [Database Setup](#database-setup)). `docker port xperience-sql` shows the port of an existing container.
+
+- It is in public preview, for development only, and publishes only a `:latest` tag.
+- The port is published on the loopback addresses only, so other machines on your network cannot sign in with the public `sa` password. If `docker port xperience-sql` shows `0.0.0.0`, remove the container and run the command again; the volume keeps the data.
+- Its data is in the `xperience-sql-data` named volume: `docker rm` keeps it, `docker volume rm xperience-sql-data` deletes it.
 
 ### Email
 
@@ -41,10 +71,10 @@ Running the sample project requires an Xperience by Kentico database. AI agents 
 ./scripts/Initialize-Database.ps1
 ```
 
-- Server, database (`xperience-by-kentico-contacts-importer`), and SQL login come from `ConnectionStrings` in `examples/DancingGoat/appsettings.json`. The default targets a Docker SQL Server on `localhost,1433` with the `sa` login; for a locally installed SQL Server pass `-ServerName` (and `-Username ""` for Windows authentication).
+- Server, database (`xperience-by-kentico-contacts-importer`), and SQL login come from `ConnectionStrings` in `examples/DancingGoat/appsettings.json`. The default targets a Docker SQL Server on `localhost,1433` with the `sa` login. For a server on another port pass `-ServerName "localhost,<port>"`; for a locally installed SQL Server pass `-ServerName` (e.g. `localhost\SQLEXPRESS`) and `-Username ""` for Windows authentication, or `-Username` and `-Password` for a SQL login. The script saves the connection string it used into DancingGoat user secrets, so later runs need no parameters; passing `-ServerName` ignores the saved one.
 - The `administrator` account password is `Pass@12345`, or the `XPERIENCE_ADMIN_PASSWORD` environment variable.
 - Pass `-LicenseFile <path>` (or set `XPERIENCE_LICENSE_FILE`) to install your Xperience license. Without it, add the license when you first sign in to the administration.
-- `-Recreate` drops and recreates an existing database.
+- `-Recreate` drops and recreates an existing database. `-Drop` only drops it.
 - The script runs [`kentico-xperience-dbmanager`](https://docs.kentico.com/documentation/developers-and-admins/installation#create-the-project-database), then moves the connection string and `CMSHashStringSalt` it writes into DancingGoat user secrets and restores `examples/DancingGoat/appsettings.json`, so there is nothing to commit. A salt already in user secrets is reused, so one machine keeps one salt. `-SaveTo` changes this (`Salt`, `AppSettings`, `None`); see the script's help.
 
 ### Run with Aspire
@@ -55,7 +85,7 @@ Running the sample project requires an Xperience by Kentico database. AI agents 
 aspire run
 ```
 
-The dashboard links the live site and the administration. By default DancingGoat uses the database from `scripts/Initialize-Database.ps1`. To use a SQL Server container instead (Docker required; the database is created on first run), set `Sql:UseExistingServer` to `false` in `examples/AppHost` user secrets:
+The dashboard links the live site and the administration. By default DancingGoat uses the database from `scripts/Initialize-Database.ps1`. To use an Azure SQL Database container started by Aspire instead (Docker required; the database is created on first run), set `Sql:UseExistingServer` to `false` in `examples/AppHost` user secrets:
 
 ```powershell
 dotnet user-secrets set "Sql:UseExistingServer" false --project examples/AppHost
@@ -71,6 +101,22 @@ dotnet user-secrets set "Mail:UseExistingServer" false --project examples/AppHos
 
 The root `.mcp.json` registers the Aspire MCP server (`aspire agent mcp`), so AI agents can list resources, read logs, and restart them. `aspire agent init` can also install Aspire's agent skills; note that it adds Aspire telemetry hooks to your global agent settings unless `ASPIRE_CLI_TELEMETRY_OPTOUT=true` is set.
 
+### HTTPS
+
+DancingGoat runs over HTTP by default. When a sample or library needs HTTPS (for example, OAuth sign-in):
+
+1. Trust the ASP.NET Core development certificate once: `dotnet dev-certs https --trust`.
+2. `examples/DancingGoat/Properties/launchSettings.json`: put an `https://localhost:<port>` URL first in `applicationUrl` (the e2e tests use the first URL).
+3. Update other URLs that name the HTTP site, such as `MANAGEMENT_API_URL` in `.mcp.json`.
+
+The admin client dev server must use HTTPS whenever DancingGoat does. Add `"UseSSL": true` to the `CMSAdminClientModuleSettings` Proxy entry in `examples/DancingGoat/appsettings.Development.json`. `aspire run` reads it and starts the dev server over HTTPS (`ADMIN_CLIENT_HTTPS=true`). Without Aspire, set the variable yourself:
+
+```powershell
+$env:ADMIN_CLIENT_HTTPS = 'true'; npm start
+```
+
+With `ADMIN_CLIENT_HTTPS=true`, `webpack.config.js` exports the development certificate as PEM files to `%APPDATA%\ASP.NET\https` (`~/.aspnet/https`) on first start. Over HTTP it creates no certificate.
+
 ### End-to-end tests
 
 Playwright tests for the live site and the administration live in `tests/e2e`; they need a licensed database. See [`tests/e2e/README.md`](../tests/e2e/README.md).
@@ -78,6 +124,15 @@ Playwright tests for the live site and the administration live in `tests/e2e`; t
 To generate large import files (CSV, TSV, NDJSON, JSON, XLSX; gzipped or zipped) for performance tests, see [`tests/Kentico.Xperience.Labs.ContactsImporter.Admin.DataGenerator/README.md`](../tests/Kentico.Xperience.Labs.ContactsImporter.Admin.DataGenerator/README.md).
 
 Sample files for users are the e2e fixtures in `tests/e2e/fixtures`, documented in [Sample data](./Sample-Data.md). Do not add sample files elsewhere.
+
+## Configuration
+
+The library reads its settings from one root section in the site's `appsettings.json`, bound to an options class:
+
+- Root key: `ContactsImporter`. The convention for Kentico Labs is `KenticoLabs<ExtensionName>` (`KenticoLabsContactsImporter`), but this key was released before the convention, so it stays.
+- Put every setting of the library under it; add no other root keys.
+- Keep the key once released: sites that installed the library depend on it.
+- List the settings in `docs/Usage-Guide.md`.
 
 ## Development Workflow
 
@@ -108,12 +163,24 @@ Sample files for users are the e2e fixtures in `tests/e2e/fixtures`, documented 
 
 ## Merging pull requests
 
-Set up once by a repository admin, in a branch ruleset for `main` (**Settings** → **Rules**):
+Use **Merge when ready** to add pull requests to the merge queue. The CI workflow runs for `merge_group` events, testing each queued pull request on top of `main` and the pull requests ahead of it, so open pull requests (for example several Dependabot updates) don't need updating and a new CI run after every merge.
 
-- Require status checks to pass: **Build and Test** and **E2E Tests**. Leave **Require branches to be up to date before merging** off.
-- Require merge queue. The CI workflow runs for `merge_group` events: each queued pull request is tested on top of `main` and the pull requests ahead of it, so open pull requests (for example several Dependabot updates) don't need updating and a new CI run after every merge.
+## Repository settings
 
-Merge with **Merge when ready**, which adds the pull request to the queue.
+Set once by a repository admin. Required for repositories in the Kentico organization. Check them with `./scripts/Test-RepositorySettings.ps1` (GitHub CLI authenticated as an admin; see Required Software); it exits 1 while one fails.
+
+- `.github/CODEOWNERS` has a `* @<owner>` line, and GitHub resolves the owner (no errors under the file on GitHub)
+- the owner team has the **Admin** role (**Settings** → **Collaborators and teams**)
+- no outside collaborators added directly; access goes through teams
+- **Settings** → **General** → **Automatically delete head branches**: on
+- rulesets for `main`, imported from `.github/rulesets` (**Settings** → **Rules** → **Rulesets** → **New ruleset** → **Import a ruleset**):
+  - `protect-main.json` blocks deleting `main` and force pushes, and sets pull-request requirements and allowed merge methods. Every change to `main` goes through a pull request. Repository admins can bypass the pull-request requirements and checks only when merging a pull request; nobody can push or force push to `main` directly.
+  - Labs: `protect-main.json` has no review or Copilot requirements and permits squash only. `merge-queue.json` requires the **Build and Test** and **E2E Tests** checks and a squash-only merge queue.
+- **Settings** → **Advanced Security**:
+  - **Dependency graph**: on, with manifests found (**Insights** → **Dependency graph**)
+  - **Dependabot alerts**: on, with the rule that dismisses low-impact alerts for development dependencies (**Dependabot auto-triage rules**)
+  - **Dependabot security updates** and **Grouped security updates**: on
+- The `XPERIENCE_LICENSE_KEY` Actions and Dependabot secrets are managed by the Kentico organization; delete any repository-level secret of that name, which would override them.
 
 ## Releasing
 

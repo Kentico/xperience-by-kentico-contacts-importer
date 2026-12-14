@@ -27,6 +27,8 @@ The run and process specs **create and change contacts** in the database Dancing
 
 The spec subscribes contacts to the list and records consent agreements: like the other importing specs, run it against a database you can throw away.
 
+Tests have a three-minute timeout so administration readiness and sign-in waits can finish before the remaining steps. Screenshot tests have a separate 30-minute timeout.
+
 ## Requirements
 
 - A DancingGoat database with an Xperience **license**: `./scripts/Initialize-Database.ps1 -LicenseFile <path>` (see `docs/Contributing-Setup.md`). Without a license the live site returns 500 and the administration hides custom applications.
@@ -56,7 +58,7 @@ Before a commit: `npm run format`, `npm run lint`, `npm run typecheck`.
 
 ## CI
 
-The `e2e` job in `.github/workflows/ci.yml` runs SQL Server and Mailpit service containers, creates the database with `scripts/Initialize-Database.ps1`, builds in Release (admin client embedded, no Proxy mode), and runs DancingGoat with `ASPNETCORE_ENVIRONMENT=CI` (`examples/DancingGoat/appsettings.CI.json`, which also sets small importer chunk, batch and processing call sizes so uploads and imports take several requests, and a short `HeartbeatStaleSeconds` for take-over tests). It needs the license key in the `XPERIENCE_LICENSE_KEY` secret – as a repository secret, and as a Dependabot secret for Dependabot PRs. Without it the job's steps are skipped, as for PRs from forks. The HTML report is uploaded as the `playwright-report` artifact.
+The `e2e` job in `.github/workflows/ci.yml` starts SQL Server (the Azure SQL Database container) and Mailpit containers in the background while it builds in Release (`.github/scripts/Start-Containers.ps1`: each image pull times out and is retried, since a job service pull cannot be; admin client embedded, no Proxy mode), creates the database with `scripts/Initialize-Database.ps1`, and runs DancingGoat with `ASPNETCORE_ENVIRONMENT=CI` (`examples/DancingGoat/appsettings.CI.json`, which also sets small importer chunk, batch and processing call sizes so uploads and imports take several requests, and a short `HeartbeatStaleSeconds` for take-over tests). It needs the license key in the `XPERIENCE_LICENSE_KEY` secret – as an Actions secret, and as a Dependabot secret for Dependabot PRs. The Kentico organization manages both for its repositories. Without it the job's steps are skipped, as for PRs from forks. The HTML report is uploaded as the `playwright-report` artifact.
 
 ## Configuration
 

@@ -123,7 +123,9 @@ function New-Pristine($templateVersion, $name) {
     # 104: the skipped "dotnet tool restore" post action; the project is still created
     Invoke-Native { dotnet new kentico-xperience-sample-mvc -n DancingGoat -o $dg --no-restore --allow-scripts No --no-update-check --debug:custom-hive $hive } -AllowedExitCodes 0, 104
     $admin = Join-Path $work "$name-admin"
-    Invoke-Native { dotnet new kentico-xperience-admin-sample -n Admin -o $admin --no-restore --no-update-check --debug:custom-hive $hive }
+    # dotnet new accepts --allow-scripts only for templates with script post actions; the admin sample dropped them in 31.11.0
+    $allowScripts = if ((dotnet new kentico-xperience-admin-sample -h --debug:custom-hive $hive 2>&1) -match '--allow-scripts') { '--allow-scripts', 'No' } else { @() }
+    Invoke-Native { dotnet new kentico-xperience-admin-sample -n Admin -o $admin --no-restore @allowScripts --no-update-check --debug:custom-hive $hive }
     return @{ DancingGoat = $dg; Admin = $admin }
 }
 
@@ -149,7 +151,8 @@ function Step-Normalize($dg) {
 }
 
 # Every package the target DancingGoat pins, when the props file also declares it (Include or Update)
-function Update-PackageVersions($path, $label) {
+# $fileVersion: the Xperience version the file is on before the update (its Kentico.Xperience.WebApp version)
+function Update-PackageVersions($path, $label, $fileVersion) {
     $text = [IO.File]::ReadAllText($path)
     foreach ($pv in $targetProps.Project.ItemGroup.PackageVersion) {
         $pattern = "(<PackageVersion (?:Include|Update)=`"(?i:$([regex]::Escape($pv.Include)))`" Version=`")[^`"]+(`")"
@@ -158,6 +161,21 @@ function Update-PackageVersions($path, $label) {
             Write-Host "NuGet ($label) $($pv.Include) -> $($pv.Version)"
         }
     }
+    # Kentico packages the template only references transitively (Kentico.Xperience.Core) still move together.
+    # Platform packages share the file's Xperience version; Kentico integrations (Kentico.Xperience.Lucene)
+    # version separately, so any other version is left alone and reported.
+    $pattern = '(<PackageVersion (?:Include|Update)="((?i:Kentico\.Xperience\.)[^"]+)" Version=")([^"]+)(")'
+    $text = [regex]::Replace($text, $pattern, {
+            param($m)
+            $old = $m.Groups[3].Value
+            if ($old -eq $Version) { return $m.Value }
+            if ($old -ne $fileVersion) {
+                Write-Warning "NuGet ($label) $($m.Groups[2].Value) $old kept: not the file's Xperience version $fileVersion. Update it by hand if it is a platform package."
+                return $m.Value
+            }
+            Write-Host "NuGet ($label) $($m.Groups[2].Value) -> $Version"
+            $m.Groups[1].Value + $Version + $m.Groups[4].Value
+        })
     [IO.File]::WriteAllText($path, $text)
 }
 
@@ -230,7 +248,7 @@ if ($updateDancingGoat) {
     Get-ChildItem $dgPath -Recurse -Directory | Sort-Object { $_.FullName.Length } -Descending |
         Where-Object { -not (Get-ChildItem $_.FullName -Force) } | Remove-Item
 
-    Update-PackageVersions $examplesPropsPath 'examples'
+    Update-PackageVersions $examplesPropsPath 'examples' $current
 
     # Root tool manifest: dbmanager follows the DancingGoat database version
     $toolsPath = Join-Path $root '.config/dotnet-tools.json'
@@ -246,7 +264,7 @@ if ($updateDancingGoat) {
 }
 
 if ($updateLibraries) {
-    Update-PackageVersions $propsPath 'root'
+    Update-PackageVersions $propsPath 'root' $libraryCurrent
 
     # Admin client npm dependencies shared with the target admin sample
     $sample = Get-Content (Join-Path $target.Admin 'Client/package.json') -Raw | ConvertFrom-Json
@@ -261,8 +279,21 @@ if ($updateLibraries) {
                 if (-not $block.Success) { continue }
                 $updated = $block.Value
                 foreach ($dep in $sample.$section.PSObject.Properties) {
-                    $pattern = "(`"$([regex]::Escape($dep.Name))`":\s*`")[^`"]+(`")"
-                    $updated = $updated -replace $pattern, "`${1}$($dep.Value)`${2}"
+                    $pattern = "(`"$([regex]::Escape($dep.Name))`":\s*`")([^`"]+)(`")"
+                    $updated = [regex]::Replace($updated, $pattern, {
+                            param($m)
+                            # @kentico/* follow the target exactly; other packages only move up, so newer
+                            # versions from Dependabot are not lowered to the sample's
+                            $keep = $false
+                            if ($dep.Name -notlike '@kentico/*') {
+                                $current = $null; $sampleVersion = $null
+                                if ([System.Management.Automation.SemanticVersion]::TryParse($m.Groups[2].Value.TrimStart('^', '~'), [ref]$current) -and
+                                    [System.Management.Automation.SemanticVersion]::TryParse($dep.Value.TrimStart('^', '~'), [ref]$sampleVersion)) {
+                                    $keep = $current -ge $sampleVersion
+                                }
+                            }
+                            if ($keep) { $m.Value } else { $m.Groups[1].Value + $dep.Value + $m.Groups[3].Value }
+                        })
                 }
                 $text = $text.Remove($block.Index, $block.Length).Insert($block.Index, $updated)
             }
