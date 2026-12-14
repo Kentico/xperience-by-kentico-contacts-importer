@@ -40,6 +40,10 @@ updates:
       - dependency-name: "react-dom"
       - dependency-name: "@types/react"
       - dependency-name: "@types/react-dom"
+      # Must match the major @kentico/xperience-admin-base uses (via react-router-dom); webpack
+      # externalizes it, so the admin's copy runs and this one only supplies types. v8 needs React 19.
+      - dependency-name: "react-router"
+        versions: [">=8"]
       # Held back until @kentico/xperience-webpack-config supports them
       - dependency-name: "@babel/*"
         versions: [">=8"]
