@@ -10,7 +10,7 @@ using static Kentico.Xperience.Labs.ContactsImporter.Admin.Tests.Processing.Proc
 namespace Kentico.Xperience.Labs.ContactsImporter.Admin.Tests.Processing;
 
 /// <summary>
-/// Fields that reference another object (country, contact status, user, ...): a value that does not exist there skips
+/// Fields that reference another object (country, state, user, ...): a value that does not exist there skips
 /// its row, in the analysis and in the import, and never fails the job.
 /// </summary>
 public class ReferenceFieldTests

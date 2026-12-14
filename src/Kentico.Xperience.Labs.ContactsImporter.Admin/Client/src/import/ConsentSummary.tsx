@@ -4,7 +4,6 @@ import {
   Spacing,
   Stack,
 } from "@kentico/xperience-admin-components";
-import React from "react";
 
 import { consentSummaryLines } from "../options/consent-summary";
 import type { JobDto } from "../shared/commands";

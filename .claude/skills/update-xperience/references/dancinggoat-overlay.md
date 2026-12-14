@@ -19,6 +19,7 @@ What this repository changes in the generated `kentico-xperience-sample-mvc` pro
 Kept at the repository root instead of in `examples/DancingGoat` (the script strips them from both pristine projects):
 
 - `Directory.Packages.props` → `examples/Directory.Packages.props` (Kentico versions; imports the root file for the rest)
+- `Directory.Build.props` → `examples/Directory.Build.props` imports the root file, which enables `ImplicitUsings`; it disables them for DancingGoat, because the template builds without them (`System.IO` and `CMS.IO` clash)
 - `.config/dotnet-tools.json` → root `.config/dotnet-tools.json`
 - `.mcp.json` → root `.mcp.json` (repository's port and secret)
 - `.github/skills/<name>` and `.claude/skills/<name>` → root `.claude/skills/<name>` (template content, a DancingGoat-scoped `description`, and a line saying paths are relative to `examples/DancingGoat/`)

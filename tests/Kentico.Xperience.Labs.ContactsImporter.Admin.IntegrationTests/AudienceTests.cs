@@ -89,7 +89,7 @@ public class AudienceTests : ImportIntegrationTest
     {
         int id = Seed(Address(name));
         var group = List(list ?? listId);
-        Provider<ContactGroupMemberInfo>.Instance.Add(group.ContactGroupID, id, ContactGroupMemberTypeEnum.Contact, MemberAddedHowEnum.Manual);
+        Provider<ContactGroupMemberInfo>.Instance.Add(group.ContactGroupID, id, MemberAddedHowEnum.Manual);
         Subscriptions.Confirm(Contact(id), group);
 
         return id;

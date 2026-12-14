@@ -16,7 +16,8 @@ import {
   Spacing,
   Stack,
 } from "@kentico/xperience-admin-components";
-import React, { useMemo } from "react";
+import type React from "react";
+import { useMemo } from "react";
 
 import type { DateFormat, SampleProfile, TargetField } from "../import-core";
 import {

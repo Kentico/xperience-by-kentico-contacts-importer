@@ -21,7 +21,7 @@ import type {
   TableCell,
   TableRow,
 } from "@kentico/xperience-admin-components";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Commands } from "../shared/commands";
 import type {

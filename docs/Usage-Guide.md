@@ -130,7 +130,7 @@ The importer is built for speed on large files. Some behavior is intentional and
 
 - **Clean data is expected.** Rows with the same match value are applied in file order; the last non-empty value wins. The check can over-count new contacts when the file has duplicates.
 - **Rows without a valid match value are always skipped** (missing, too long, or an invalid email when matching by email). They are not uploaded; their row numbers are in the skipped rows download of the Upload step. Fix the file and import again.
-- **Reference fields take IDs only.** Country, state, contact status and owner fields need the ID of the object. A name, or an ID that does not exist, skips the row (`invalidValue`). A state is not checked against the country.
+- **Reference fields take IDs only.** Country, state and owner fields need the ID of the object. A name, or an ID that does not exist, skips the row (`invalidValue`). A state is not checked against the country.
 - **Dates have no time zone conversion.** The date and time in the file are stored as they are; a time zone offset is ignored.
 - **Bounce records are never changed.** Xperience does not send to addresses with a hard bounce or soft bounces at the limit, also when the import adds them to a list.
 - **No double opt-in email.** Contacts added to a recipient list are subscribed directly.

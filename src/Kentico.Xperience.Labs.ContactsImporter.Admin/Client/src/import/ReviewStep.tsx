@@ -18,7 +18,8 @@ import {
   Spacing,
   Stack,
 } from "@kentico/xperience-admin-components";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import type React from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { FinishReason } from "../process/process-loop";
 import { Commands } from "../shared/commands";

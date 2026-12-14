@@ -21,7 +21,8 @@ import {
   Spacing,
   Stack,
 } from "@kentico/xperience-admin-components";
-import React, { useCallback, useMemo, useState } from "react";
+import type React from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import {
   droppedOptions,

@@ -3,7 +3,7 @@ import type {
   ComponentCell,
   TableCell,
 } from "@kentico/xperience-admin-components";
-import React from "react";
+import type React from "react";
 
 interface TwoLineCellProps {
   readonly primary: string;

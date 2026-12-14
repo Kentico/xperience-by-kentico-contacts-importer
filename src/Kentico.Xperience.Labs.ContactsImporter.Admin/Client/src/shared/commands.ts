@@ -87,7 +87,7 @@ export interface FieldDto {
   isSupported: boolean;
   /** The field can be the match field. */
   canBeKey: boolean;
-  /** The field holds the ID of another object (country, contact status, user, ...); rows whose value does not exist there are skipped. */
+  /** The field holds the ID of another object (country, state, user, ...); rows whose value does not exist there are skipped. */
   isReference?: boolean;
   /** Xperience object type the field references, for example `cms.country`; null when not known or not a reference. */
   referencedObjectType?: string | null;

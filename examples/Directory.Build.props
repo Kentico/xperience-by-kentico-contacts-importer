@@ -9,4 +9,9 @@
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
+
+  <!-- The DancingGoat template builds without implicit usings; with them, System.IO clashes with CMS.IO (e.g. StringWriter). -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DancingGoat'">
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
 </Project>

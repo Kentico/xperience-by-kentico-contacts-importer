@@ -86,10 +86,10 @@ public class SchemaAndRepositoryTests : ImportIntegrationTest
     public void Creates_And_Updates_Of_A_Batch_Are_One_Transaction()
     {
         int id = Seed("old@transaction.test", "Old");
-        // The repository is called directly, without the reference check of the import: an unknown status ID makes the
+        // The repository is called directly, without the reference check of the import: an unknown country ID makes the
         // update of the batch fail on its foreign key.
         var fields = new ContactFieldSchemaProvider().GetMappableFields();
-        var job = TestData.Job(null, Email, Email, FirstName, "ContactStatusID");
+        var job = TestData.Job(null, Email, Email, FirstName, "ContactCountryID");
         Assert.That(ImportProcessingContext.TryCreate(job, fields, out var context, out var error), Is.True, error?.ToString());
         var repository = new ContactImportRepository(Provider<ContactInfo>.Instance);
 

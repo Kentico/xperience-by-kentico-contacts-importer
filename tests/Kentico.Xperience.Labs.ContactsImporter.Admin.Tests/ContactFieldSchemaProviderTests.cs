@@ -30,7 +30,7 @@ internal class ContactFieldSchemaProviderTests
     [Test]
     public void Contact_Type_Declares_Its_References() => Assert.Multiple(() =>
     {
-        Assert.That(dependencies.Keys, Is.EquivalentTo(new[] { "ContactStateID", "ContactCountryID", "ContactStatusID", "ContactOwnerUserID" }));
+        Assert.That(dependencies.Keys, Is.EquivalentTo(new[] { "ContactStateID", "ContactCountryID", "ContactOwnerUserID" }));
         Assert.That(dependencies["contactcountryid"], Is.EqualTo("cms.country").IgnoreCase);
         Assert.That(dependencies["ContactOwnerUserID"], Is.EqualTo("cms.user").IgnoreCase);
     });
@@ -41,7 +41,6 @@ internal class ContactFieldSchemaProviderTests
     [TestCase("ContactGender")]
     [TestCase("ContactCampaign")]
     [TestCase("ContactMonitored")]
-    [TestCase("ContactStatusID")]
     [TestCase("ContactStateID")]
     [TestCase("ContactCountryID")]
     [TestCase("ContactOwnerUserID")]

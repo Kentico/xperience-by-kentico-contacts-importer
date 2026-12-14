@@ -3,7 +3,6 @@ import type {
   ComponentCell,
   TableCell,
 } from "@kentico/xperience-admin-components";
-import React from "react";
 
 import { stateIcon } from "./stateIcon";
 

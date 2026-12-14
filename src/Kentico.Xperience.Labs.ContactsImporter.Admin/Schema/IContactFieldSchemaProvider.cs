@@ -41,7 +41,7 @@ internal sealed record ContactFieldReference(string? ObjectType, string? TableNa
 internal sealed record ContactFieldDefinition(string Name, string Caption, string DataType, int? MaxLength, int? Precision = null, ContactFieldReference? Reference = null)
 {
     /// <summary>
-    /// The field holds the ID of another object (country, contact status, user, ...). A row whose value does not
+    /// The field holds the ID of another object (country, state, user, ...). A row whose value does not
     /// exist there is skipped (<see cref="ImportRowReasons.InvalidValue"/>).
     /// </summary>
     public bool IsReference => Reference is not null;

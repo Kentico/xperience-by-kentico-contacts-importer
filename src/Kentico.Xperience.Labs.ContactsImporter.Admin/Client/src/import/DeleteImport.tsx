@@ -4,7 +4,7 @@ import {
   Dialog,
   NotificationBarAlert,
 } from "@kentico/xperience-admin-components";
-import React, { useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 
 import { Commands } from "../shared/commands";
 import type {
