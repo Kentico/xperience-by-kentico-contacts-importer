@@ -123,7 +123,7 @@ internal sealed record ConfirmImportRequest
 /// <param name="MaxLength">Size of sized text fields.</param>
 /// <param name="IsSupported">The import can write the field; other fields are not offered as mapping targets.</param>
 /// <param name="CanBeKey">The field can be the match (dedupe key) field.</param>
-/// <param name="IsReference">The field holds the ID of another object (country, contact status, user, ...); rows whose value does not exist there are skipped.</param>
+/// <param name="IsReference">The field holds the ID of another object (country, state, user, ...); rows whose value does not exist there are skipped.</param>
 /// <param name="ReferencedObjectType">Xperience object type the field references, for example <c>cms.country</c>; <c>null</c> when not known or not a reference.</param>
 internal sealed record ImportFieldDto(string Name, string Caption, string DataType, int? MaxLength, bool IsSupported = true, bool CanBeKey = true, bool IsReference = false, string? ReferencedObjectType = null);
 

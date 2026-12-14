@@ -13,7 +13,8 @@ import type {
   TableColumn,
   TestId,
 } from "@kentico/xperience-admin-components";
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 
 /** Test IDs of the importer UI, used by the e2e page objects (tests/e2e/admin). */
 export const TestIds = {

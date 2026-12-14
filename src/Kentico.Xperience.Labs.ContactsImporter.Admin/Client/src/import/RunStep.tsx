@@ -5,7 +5,7 @@ import {
   Spacing,
   Stack,
 } from "@kentico/xperience-admin-components";
-import React, { useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useBlocker } from "react-router";
 
 import type { ExecuteCommand } from "../shared/commands";

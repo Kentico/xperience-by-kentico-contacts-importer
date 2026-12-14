@@ -198,7 +198,7 @@ internal class AudienceTargetsTests
 
         Assert.That(sql, Is.EqualTo(
             "SELECT t.[i] AS [__i], c.[ContactID] AS [__id], CASE WHEN e.[v] IS NOT NULL AND LTRIM(RTRIM(e.[v])) <> N'' THEN 1 ELSE 0 END AS [__he]"
-            + ", CASE WHEN EXISTS (SELECT 1 FROM [OM_ContactGroupMember] AS m WHERE m.[ContactGroupMemberContactGroupID] = @listId AND m.[ContactGroupMemberType] = 0 AND m.[ContactGroupMemberRelatedID] = c.[ContactID]) THEN 1 ELSE 0 END AS [__m]"
+            + ", CASE WHEN EXISTS (SELECT 1 FROM [OM_ContactGroupMember] AS m WHERE m.[ContactGroupMemberContactGroupID] = @listId AND m.[ContactGroupMemberRelatedID] = c.[ContactID]) THEN 1 ELSE 0 END AS [__m]"
             + ", s.[EmailSubscriptionConfirmationIsApproved] AS [__sa], s.[EmailSubscriptionConfirmationDate] AS [__sd], s.[EmailSubscriptionConfirmationGUID] AS [__sg]"
             + ", b.[EmailBounceIsHardBounce] AS [__bh], b.[EmailBounceSoftBounceCount] AS [__bs]"
             + ", a.[ConsentAgreementRevoked] AS [__ar], a.[ConsentAgreementTime] AS [__at], a.[ConsentAgreementGuid] AS [__ag]"

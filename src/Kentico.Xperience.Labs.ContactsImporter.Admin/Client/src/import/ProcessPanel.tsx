@@ -15,7 +15,8 @@ import {
   Spacing,
   Stack,
 } from "@kentico/xperience-admin-components";
-import React, { useEffect } from "react";
+import type React from "react";
+import { useEffect } from "react";
 
 import type { AggregatesDto } from "../shared/commands";
 import { useText } from "../shared/i18n";

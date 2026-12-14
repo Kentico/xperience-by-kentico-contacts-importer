@@ -24,8 +24,6 @@ internal sealed record AudienceTables
 
     public string MemberGroupId { get; init; } = "ContactGroupMemberContactGroupID";
 
-    public string MemberType { get; init; } = "ContactGroupMemberType";
-
     public string MemberRelatedId { get; init; } = "ContactGroupMemberRelatedID";
 
     public string SubscriptionTable { get; init; } = "EmailLibrary_EmailSubscriptionConfirmation";
@@ -90,9 +88,6 @@ internal static class AudienceSqlBuilder
     public const string AgreementTimeColumn = "__at";
     public const string AgreementGuidColumn = "__ag";
 
-    /// <summary><c>ContactGroupMemberTypeEnum.Contact</c>.</summary>
-    private const string ContactMemberType = "0";
-
     // Longest value the bounce table can hold; an email address is at most 254 characters.
     private const string EmailSqlType = "nvarchar(256)";
 
@@ -112,7 +107,8 @@ internal static class AudienceSqlBuilder
     /// <list type="bullet">
     /// <item>Email: the contact's email, or with <see cref="PlannedParameter"/> = 1 the email the batch plans for it
     /// (analysis: the batch has not been written). Non-empty is decided like the send-time procedure of Xperience does.</item>
-    /// <item>Membership: a row for the contact (member type 0) in the list; duplicates count once.</item>
+    /// <item>Membership: a row for the contact in the list (since Xperience 32 every member is a contact); duplicates
+    /// count once.</item>
     /// <item>Subscription: the newest confirmation of the contact for the list by date, as Xperience reads it; the
     /// highest ID decides between equal dates.</item>
     /// <item>Bounce: the row of the email address, which is unique in the bounce table.</item>
@@ -130,7 +126,6 @@ internal static class AudienceSqlBuilder
         if (recipientList)
         {
             sql.Append(", CASE WHEN EXISTS (SELECT 1 FROM ").Append(Q(tables.MemberTable)).Append(" AS m WHERE m.").Append(Q(tables.MemberGroupId)).Append(" = ").Append(ListIdParameter)
-                .Append(" AND m.").Append(Q(tables.MemberType)).Append(" = ").Append(ContactMemberType)
                 .Append(" AND m.").Append(Q(tables.MemberRelatedId)).Append(" = c.").Append(Q(tables.ContactId)).Append(") THEN 1 ELSE 0 END AS ").Append(Q(MemberColumn))
                 .Append(", s.").Append(Q(tables.SubscriptionApproved)).Append(" AS ").Append(Q(SubscriptionApprovedColumn))
                 .Append(", s.").Append(Q(tables.SubscriptionDate)).Append(" AS ").Append(Q(SubscriptionDateColumn))

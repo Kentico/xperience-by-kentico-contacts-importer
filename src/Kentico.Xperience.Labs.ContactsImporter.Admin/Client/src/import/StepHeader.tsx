@@ -1,5 +1,5 @@
 import { Icon, Spacing } from "@kentico/xperience-admin-components";
-import React from "react";
+import type React from "react";
 
 import { useText } from "../shared/i18n";
 import { TestIds } from "../shared/ui";

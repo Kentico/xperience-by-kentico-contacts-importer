@@ -13,13 +13,13 @@ The exact .NET SDK version in `global.json`
 
 ### Node.js Runtime
 
-- [Node.js](https://nodejs.org/en/download) LTS or newer
+- [Node.js](https://nodejs.org/en/download) 26 or newer (Xperience 32 requires 24 or newer)
 - [NVM for Windows](https://github.com/coreybutler/nvm-windows) or [NVM for macOS](https://github.com/nvm-sh/nvm) to manage multiple installed versions of Node.js
 - See `engines` in `src/Kentico.Xperience.Labs.ContactsImporter.Admin/Client/package.json` for specific version requirements
 
 ### Database
 
-SQL Server 2019 or newer compatible database
+SQL Server 2025 recommended (Xperience 32 deprecates SQL Server 2019 and 2022, which still work)
 
 - [SQL Server Linux](https://learn.microsoft.com/en-us/sql/linux/install-upgrade/setup?view=sql-server-ver15)
 

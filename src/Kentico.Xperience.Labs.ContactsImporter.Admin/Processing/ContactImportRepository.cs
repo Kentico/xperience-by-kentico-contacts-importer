@@ -355,24 +355,38 @@ internal sealed class ContactImportRepository(
     }
 
     /// <summary>
-    /// A member of type contact added manually: the columns <c>ContactGroupMemberInfoProviderExtensions.Add(..., Manual)</c>
-    /// writes. The other origin flags stay NULL there, so they are NULL here too (with KeepNulls; otherwise the bulk
-    /// copy writes the column default, 0).
+    /// A contact added manually: the columns <c>ContactGroupMemberInfoProviderExtensions.Add(..., Manual)</c> writes.
+    /// The other origin flags stay NULL there, so they are NULL here too (with KeepNulls; otherwise the bulk copy
+    /// writes the column default, 0).
     /// </summary>
+    /// <remarks>
+    /// Xperience 32 makes the member type and account origin APIs obsolete (members are always contacts and the system
+    /// sets the type) but keeps their columns. The bulk copy skips the code that sets the type, so the columns are
+    /// written here by name.
+    /// </remarks>
     private static ContactGroupMemberInfo ToManualMember(int listId, int contactId)
     {
         var member = new ContactGroupMemberInfo
         {
             ContactGroupMemberContactGroupID = listId,
             ContactGroupMemberRelatedID = contactId,
-            ContactGroupMemberType = ContactGroupMemberTypeEnum.Contact,
             ContactGroupMemberFromManual = true,
         };
+        member.SetValue(MemberTypeColumn, ContactMemberType);
         member.SetValue(nameof(ContactGroupMemberInfo.ContactGroupMemberFromCondition), null);
-        member.SetValue(nameof(ContactGroupMemberInfo.ContactGroupMemberFromAccount), null);
+        member.SetValue(MemberFromAccountColumn, null);
 
         return member;
     }
+
+    /// <summary>Column of the obsolete <c>ContactGroupMemberInfo.ContactGroupMemberType</c>.</summary>
+    private const string MemberTypeColumn = "ContactGroupMemberType";
+
+    /// <summary>Contact, the only member type (<c>ContactGroupMemberTypeEnum.Contact</c>).</summary>
+    private const int ContactMemberType = 0;
+
+    /// <summary>Column of the obsolete <c>ContactGroupMemberInfo.ContactGroupMemberFromAccount</c>.</summary>
+    private const string MemberFromAccountColumn = "ContactGroupMemberFromAccount";
 
     /// <summary>
     /// Constraints are checked as by default; the table lock of the default settings is left out, so visitors who
@@ -479,7 +493,6 @@ internal sealed class ContactImportRepository(
             ContactEmail = nameof(ContactInfo.ContactEmail),
             MemberTable = TableName(ContactGroupMemberInfo.TYPEINFOCONTACT),
             MemberGroupId = nameof(ContactGroupMemberInfo.ContactGroupMemberContactGroupID),
-            MemberType = nameof(ContactGroupMemberInfo.ContactGroupMemberType),
             MemberRelatedId = nameof(ContactGroupMemberInfo.ContactGroupMemberRelatedID),
             SubscriptionTable = TableName(subscription),
             SubscriptionId = subscription.IDColumn,

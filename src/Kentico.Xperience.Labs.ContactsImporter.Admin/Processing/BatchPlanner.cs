@@ -31,7 +31,7 @@ internal static class ImportRowReasons
     public const string InvalidEmail = "invalidEmail";
 
     /// <summary>
-    /// A value does not fit the data type of its contact field, or refers to an object (country, contact status,
+    /// A value does not fit the data type of its contact field, or refers to an object (country, state,
     /// user, ...) that does not exist; see the field column.
     /// </summary>
     public const string InvalidValue = "invalidValue";

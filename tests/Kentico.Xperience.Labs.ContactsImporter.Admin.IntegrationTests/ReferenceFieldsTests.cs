@@ -4,16 +4,15 @@ using CMS.DataEngine;
 namespace Kentico.Xperience.Labs.ContactsImporter.Admin.IntegrationTests;
 
 /// <summary>
-/// Imports into the fields that reference other objects (country, state, contact status, owner, a custom user
-/// reference) and into the system fields that became mappable again, against the real tables and foreign keys.
+/// Imports into the fields that reference other objects (country, state, owner, a custom user reference) and into
+/// the system fields that became mappable again, against the real tables and foreign keys.
 /// </summary>
 public class ReferenceFieldsTests : ImportIntegrationTest
 {
     private const string Country = "ContactCountryID";
     private const string State = "ContactStateID";
-    private const string Status = "ContactStatusID";
     private const string Owner = "ContactOwnerUserID";
-    private const string StatusNamePrefix = "ImporterTestStatus";
+    private const string StateNamePrefix = "ImporterTestState";
 
     // No table of the test database has rows with IDs this high.
     private const string MissingId = "987654321";
@@ -59,7 +58,7 @@ public class ReferenceFieldsTests : ImportIntegrationTest
     [SetUp]
     public void ReadReferencedRows()
     {
-        DeleteTestStatuses();
+        DeleteTestStates();
         var countries = IntegrationDatabase.Query("SELECT TOP 2 [CountryID] FROM [CMS_Country] ORDER BY [CountryID]");
         countryId = (int)countries[0]["CountryID"]!;
         otherCountryId = (int)countries[1]["CountryID"]!;
@@ -68,22 +67,24 @@ public class ReferenceFieldsTests : ImportIntegrationTest
     }
 
     [TearDown]
-    public void DeleteTestStatuses()
+    public void DeleteTestStates()
     {
-        // Contacts first: they reference the statuses.
+        // Contacts first: they reference the states.
         IntegrationDatabase.DeleteContacts();
-        IntegrationDatabase.Execute($"DELETE FROM [OM_ContactStatus] WHERE [ContactStatusName] LIKE '{StatusNamePrefix}%'");
+        IntegrationDatabase.Execute($"DELETE FROM [CMS_State] WHERE [StateName] LIKE '{StateNamePrefix}%'");
     }
 
-    private static int CreateStatus(string suffix) =>
+    /// <summary>A state only this test uses, so it can delete it.</summary>
+    private int CreateState(string suffix) =>
         IntegrationDatabase.Scalar<int>(
             """
-            INSERT INTO [OM_ContactStatus] ([ContactStatusName], [ContactStatusDisplayName]) VALUES (@name, @name);
+            INSERT INTO [CMS_State] ([StateDisplayName], [StateName], [CountryID], [StateGUID], [StateLastModified]) VALUES (@name, @name, @country, NEWID(), GETDATE());
             SELECT CAST(SCOPE_IDENTITY() AS int);
             """,
-            ("@name", StatusNamePrefix + suffix));
+            ("@name", StateNamePrefix + suffix),
+            ("@country", countryId));
 
-    private static void DeleteStatus(int statusId) => IntegrationDatabase.Execute("DELETE FROM [OM_ContactStatus] WHERE [ContactStatusID] = @id", ("@id", statusId));
+    private static void DeleteState(int id) => IntegrationDatabase.Execute("DELETE FROM [CMS_State] WHERE [StateID] = @id", ("@id", id));
 
     private static string Text(int id) => id.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
@@ -93,16 +94,15 @@ public class ReferenceFieldsTests : ImportIntegrationTest
     [Test]
     public void Creates_And_Updates_Contacts_With_Valid_References()
     {
-        int statusId = CreateStatus("A");
-        int otherStatusId = CreateStatus("B");
+        int otherStateId = CreateState("B");
         int existing = Seed("old@reference.test", "Old");
-        IntegrationDatabase.Execute("UPDATE [OM_Contact] SET [ContactCountryID] = @country, [ContactStatusID] = @status WHERE [ContactID] = @id", ("@country", otherCountryId), ("@status", otherStatusId), ("@id", existing));
+        IntegrationDatabase.Execute("UPDATE [OM_Contact] SET [ContactCountryID] = @country, [ContactStateID] = @state WHERE [ContactID] = @id", ("@country", otherCountryId), ("@state", otherStateId), ("@id", existing));
         using var harness = new ImportHarness();
-        var jobId = harness.Upload(Email, [Email, FirstName, Country, State, Status, Owner, IntegrationDatabase.UserField],
+        var jobId = harness.Upload(Email, [Email, FirstName, Country, State, Owner, IntegrationDatabase.UserField],
         [
-            ["new@reference.test", "New", Text(countryId), Text(stateId), Text(statusId), Text(userId), Text(userId)],
-            ["old@reference.test", "", Text(countryId), "", Text(statusId), Text(userId), ""],
-            ["plain@reference.test", "Plain", "", "", "", "", null],
+            ["new@reference.test", "New", Text(countryId), Text(stateId), Text(userId), Text(userId)],
+            ["old@reference.test", "", Text(countryId), Text(stateId), Text(userId), ""],
+            ["plain@reference.test", "Plain", "", "", "", null],
         ]);
 
         var import = harness.Import(jobId);
@@ -120,18 +120,16 @@ public class ReferenceFieldsTests : ImportIntegrationTest
 
             Assert.That(created[Country], Is.EqualTo(countryId));
             Assert.That(created[State], Is.EqualTo(stateId));
-            Assert.That(created[Status], Is.EqualTo(statusId));
             Assert.That(created[Owner], Is.EqualTo(userId));
             Assert.That(created[IntegrationDatabase.UserField], Is.EqualTo(userId));
 
             Assert.That(updated[FirstName], Is.EqualTo("Old"), "An empty value keeps the field.");
             Assert.That(updated[Country], Is.EqualTo(countryId));
-            Assert.That(updated[Status], Is.EqualTo(statusId));
+            Assert.That(updated[State], Is.EqualTo(stateId));
             Assert.That(updated[Owner], Is.EqualTo(userId));
-            Assert.That(updated[State], Is.Null);
 
             Assert.That(plain[Country], Is.Null);
-            Assert.That(plain[Status], Is.Null);
+            Assert.That(plain[State], Is.Null);
             Assert.That(plain[Owner], Is.Null);
         });
     }
@@ -139,11 +137,10 @@ public class ReferenceFieldsTests : ImportIntegrationTest
     [Test]
     public void Empty_Reference_Clears_The_Field_When_Empty_Values_Clear()
     {
-        int statusId = CreateStatus("A");
         int existing = Seed("old@reference.test", "Old");
-        IntegrationDatabase.Execute("UPDATE [OM_Contact] SET [ContactCountryID] = @country, [ContactStatusID] = @status WHERE [ContactID] = @id", ("@country", countryId), ("@status", statusId), ("@id", existing));
+        IntegrationDatabase.Execute("UPDATE [OM_Contact] SET [ContactCountryID] = @country, [ContactStateID] = @state WHERE [ContactID] = @id", ("@country", countryId), ("@state", stateId), ("@id", existing));
         using var harness = new ImportHarness();
-        var jobId = harness.Upload(Email, [Email, Country, Status], [["old@reference.test", "", null]], new ImportOptions { EmptyValues = EmptyValuesBehavior.Clear });
+        var jobId = harness.Upload(Email, [Email, Country, State], [["old@reference.test", "", null]], new ImportOptions { EmptyValues = EmptyValuesBehavior.Clear });
 
         var import = harness.Import(jobId);
 
@@ -152,26 +149,25 @@ public class ReferenceFieldsTests : ImportIntegrationTest
         {
             Assert.That(import.Aggregates.Updated, Is.EqualTo(1));
             Assert.That(updated[Country], Is.Null);
-            Assert.That(updated[Status], Is.EqualTo(statusId), "The row says nothing about the status.");
+            Assert.That(updated[State], Is.EqualTo(stateId), "The row says nothing about the state.");
         });
     }
 
     [Test]
     public void Rows_With_References_That_Do_Not_Exist_Are_Skipped_And_The_Job_Completes()
     {
-        int statusId = CreateStatus("A");
         int existing = Seed("old@reference.test", "Old");
         using var harness = new ImportHarness(options => options.BatchSize = 4);
-        var jobId = harness.Upload(Email, [Email, FirstName, Country, State, Status, Owner, IntegrationDatabase.UserField],
+        var jobId = harness.Upload(Email, [Email, FirstName, Country, State, Owner, IntegrationDatabase.UserField],
         [
-            ["good@reference.test", "Good", Text(countryId), "", Text(statusId), "", ""],
-            ["country@reference.test", "Bad country", MissingId, "", Text(statusId), "", ""],
-            ["status@reference.test", "Bad status", Text(countryId), "", MissingId, "", ""],
-            ["old@reference.test", "Changed", "", "", "", MissingId, ""],
-            ["state@reference.test", "Bad state", "", MissingId, "", "", ""],
-            ["user@reference.test", "Bad custom user", "", "", "", "", MissingId],
-            ["zero@reference.test", "Zero", "0", "", "", "", ""],
-            ["fine@reference.test", "Fine", "", "", "", "", Text(userId)],
+            ["good@reference.test", "Good", Text(countryId), Text(stateId), "", ""],
+            ["country@reference.test", "Bad country", MissingId, Text(stateId), "", ""],
+            ["countrystate@reference.test", "Bad state with country", Text(countryId), MissingId, "", ""],
+            ["old@reference.test", "Changed", "", "", MissingId, ""],
+            ["state@reference.test", "Bad state", "", MissingId, "", ""],
+            ["user@reference.test", "Bad custom user", "", "", "", MissingId],
+            ["zero@reference.test", "Zero", "0", "", "", ""],
+            ["fine@reference.test", "Fine", "", "", "", Text(userId)],
         ]);
 
         var analysis = harness.Run(jobId, ImportPhase.Analyze);
@@ -199,7 +195,7 @@ public class ReferenceFieldsTests : ImportIntegrationTest
             Assert.That(executeReport, Is.SupersetOf(new[]
             {
                 $"2,skipped,invalidValue,{Country}",
-                $"3,skipped,invalidValue,{Status}",
+                $"3,skipped,invalidValue,{State}",
                 $"4,skipped,invalidValue,{Owner}",
                 $"5,skipped,invalidValue,{State}",
                 $"6,skipped,invalidValue,{IntegrationDatabase.UserField}",
@@ -208,7 +204,7 @@ public class ReferenceFieldsTests : ImportIntegrationTest
 
             Assert.That(Contacts().Select(c => c[Email]), Is.EquivalentTo(new[] { "old@reference.test", "good@reference.test", "fine@reference.test" }));
             Assert.That(ContactById(existing)[FirstName], Is.EqualTo("Old"), "Nothing of a skipped row is imported.");
-            Assert.That(ContactByEmail("good@reference.test")[Status], Is.EqualTo(statusId));
+            Assert.That(ContactByEmail("good@reference.test")[State], Is.EqualTo(stateId));
             Assert.That(ContactByEmail("fine@reference.test")[IntegrationDatabase.UserField], Is.EqualTo(userId));
             Assert.That(string.Join('\n', harness.Log), Does.Not.Contain("CONTACT_IMPORT_FAILURE").And.Not.Contain("CONTACT_IMPORT_RETRY").And.Not.Contain("reference.test"));
         });
@@ -266,7 +262,6 @@ public class ReferenceFieldsTests : ImportIntegrationTest
     public void Job_Mapping_Every_Mappable_Field_With_Values_Imports()
     {
         // Every field of the class with a value of its type, in one job: create, then update with other values.
-        int statusId = CreateStatus("A");
         var fields = new ContactFieldSchemaProvider().GetMappableFields();
         string[] targets = [.. fields.Select(f => f.Name)];
 
@@ -275,7 +270,6 @@ public class ReferenceFieldsTests : ImportIntegrationTest
             Email => "all@fields.test",
             Country => Text(variant == 0 ? countryId : otherCountryId),
             State => Text(stateId),
-            Status => Text(statusId),
             Owner or IntegrationDatabase.UserField => Text(userId),
             _ => f.DataType.ToLowerInvariant() switch
             {
@@ -317,21 +311,21 @@ public class ReferenceFieldsTests : ImportIntegrationTest
     [Test]
     public void Referenced_Object_Deleted_Between_Check_And_Write_Skips_Its_Rows_Instead_Of_Failing_The_Job()
     {
-        int statusId = CreateStatus("A");
-        int keptStatusId = CreateStatus("B");
+        int deletedStateId = CreateState("A");
+        int keptStateId = CreateState("B");
         int existing = Seed("old@race.test", "Old");
         var repository = new RepositoryWithWriteHook
         {
             // After the batch passed the reference check, before it is written: the real foreign key refuses the insert.
-            BeforeWrite = () => DeleteStatus(statusId),
+            BeforeWrite = () => DeleteState(deletedStateId),
         };
         using var harness = new ImportHarness(repository: repository);
-        var jobId = harness.Upload(Email, [Email, FirstName, Status],
+        var jobId = harness.Upload(Email, [Email, FirstName, State],
         [
-            ["a@race.test", "A", Text(statusId)],
+            ["a@race.test", "A", Text(deletedStateId)],
             ["old@race.test", "Changed", ""],
-            ["b@race.test", "B", Text(keptStatusId)],
-            ["c@race.test", "C", Text(statusId)],
+            ["b@race.test", "B", Text(keptStateId)],
+            ["c@race.test", "C", Text(deletedStateId)],
         ]);
 
         var analysis = harness.Run(jobId, ImportPhase.Analyze);
@@ -342,7 +336,7 @@ public class ReferenceFieldsTests : ImportIntegrationTest
         string[] report = harness.ReadReport(jobId, ImportPhase.Execute);
         Assert.Multiple(() =>
         {
-            Assert.That(analysis.Aggregates.Created, Is.EqualTo(3), "The status existed during the analysis.");
+            Assert.That(analysis.Aggregates.Created, Is.EqualTo(3), "The state existed during the analysis.");
             Assert.That(import.Outcome, Is.EqualTo(ImportProcessOutcome.PhaseFinished), import.Error?.ToString());
             Assert.That(import.State, Is.EqualTo(ImportJobState.Completed));
             Assert.That(repository.Writes, Is.EqualTo(2), "The refused write and its repetition.");
@@ -350,10 +344,10 @@ public class ReferenceFieldsTests : ImportIntegrationTest
             Assert.That(import.Aggregates.Updated, Is.EqualTo(1));
             Assert.That(import.Aggregates.SkippedInvalidValue, Is.EqualTo(2));
             AssertAddsUp(import.Aggregates);
-            Assert.That(report, Is.SupersetOf(new[] { $"1,skipped,invalidValue,{Status}", $"4,skipped,invalidValue,{Status}" }));
+            Assert.That(report, Is.SupersetOf(new[] { $"1,skipped,invalidValue,{State}", $"4,skipped,invalidValue,{State}" }));
             Assert.That(Contacts().Select(c => c[Email]), Is.EquivalentTo(new[] { "old@race.test", "b@race.test" }), "The refused write left nothing behind.");
             Assert.That(ContactById(existing)[FirstName], Is.EqualTo("Changed"));
-            Assert.That(ContactByEmail("b@race.test")[Status], Is.EqualTo(keptStatusId));
+            Assert.That(ContactByEmail("b@race.test")[State], Is.EqualTo(keptStateId));
             Assert.That(string.Join('\n', harness.Log), Does.Contain("CONTACT_IMPORT_RETRY").And.Contain("SQL error 547").And.Not.Contain("CONTACT_IMPORT_FAILURE").And.Not.Contain("race.test"));
         });
     }

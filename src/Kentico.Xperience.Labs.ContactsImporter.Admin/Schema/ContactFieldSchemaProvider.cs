@@ -74,7 +74,7 @@ internal sealed class ContactFieldSchemaProvider : IContactFieldSchemaProvider
 
     /// <summary>
     /// Object type by column for the references the contact type declares (<see cref="ObjectTypeInfo.DependsOn"/>:
-    /// state, country, contact status, owner).
+    /// state, country, owner).
     /// </summary>
     internal static IReadOnlyDictionary<string, string> GetDependencies(ObjectTypeInfo typeInfo)
     {

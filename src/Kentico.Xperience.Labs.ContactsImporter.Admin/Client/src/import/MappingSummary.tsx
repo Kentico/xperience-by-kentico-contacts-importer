@@ -7,7 +7,8 @@ import {
   Row,
   Spacing,
 } from "@kentico/xperience-admin-components";
-import React, { useMemo, useState } from "react";
+import type React from "react";
+import { useMemo, useState } from "react";
 
 import type { DateFormat } from "../import-core";
 import type { FieldDto, JobDto } from "../shared/commands";

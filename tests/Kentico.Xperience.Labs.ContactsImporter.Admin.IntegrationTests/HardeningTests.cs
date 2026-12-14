@@ -21,7 +21,7 @@ public class HardeningTests : ImportIntegrationTest
         "ContactFirstName", "ContactMiddleName", "ContactLastName", "ContactBirthday", "ContactGender", "ContactCompanyName",
         "ContactJobTitle", "ContactMonitored", "ContactCampaign", "ContactAddress1", "ContactCity", "ContactZIP",
         "ContactMobilePhone", "ContactBusinessPhone", "ContactEmail", "ContactNotes",
-        "ContactStateID", "ContactCountryID", "ContactStatusID", "ContactOwnerUserID", "ContactBounces",
+        "ContactStateID", "ContactCountryID", "ContactOwnerUserID", "ContactBounces",
         "ContactSalesForceLeadID", "ContactSalesForceLeadReplicationDisabled", "ContactSalesForceLeadReplicationDateTime",
         "ContactSalesForceLeadReplicationSuspensionDateTime", "ContactSalesForceLeadReplicationRequired",
     ];
@@ -123,7 +123,6 @@ public class HardeningTests : ImportIntegrationTest
             {
                 ["ContactStateID"] = ("CMS_State", "StateID"),
                 ["ContactCountryID"] = ("CMS_Country", "CountryID"),
-                ["ContactStatusID"] = ("OM_ContactStatus", "ContactStatusID"),
                 ["ContactOwnerUserID"] = ("CMS_User", "UserID"),
             }), "The foreign keys of the contact table of the supported Xperience version.");
             Assert.That(references.Keys, Is.EquivalentTo(foreignKeys.Keys.Append(IntegrationDatabase.UserField)));
@@ -137,7 +136,7 @@ public class HardeningTests : ImportIntegrationTest
             // No foreign key: resolved from the object type of the field settings through the Xperience type information.
             Assert.That(references[IntegrationDatabase.UserField], Is.EqualTo(new ContactFieldReference(CMS.Membership.UserInfo.OBJECT_TYPE, "CMS_User", "UserID")));
             Assert.That(references["ContactCountryID"].ObjectType, Is.EqualTo("cms.country").IgnoreCase);
-            Assert.That(references["ContactStatusID"].ObjectType, Is.EqualTo("om.contactstatus").IgnoreCase);
+            Assert.That(references["ContactStateID"].ObjectType, Is.EqualTo("cms.state").IgnoreCase);
             Assert.That(references.Values.Select(r => r.CanBeChecked), Is.All.True);
         });
     }
@@ -146,7 +145,7 @@ public class HardeningTests : ImportIntegrationTest
     public void Job_Mapping_Reference_And_System_Fields_Is_Accepted_By_The_Validator_And_The_Upload()
     {
         var fields = new ContactFieldSchemaProvider().GetMappableFields();
-        var job = TestData.Job(null, Email, Email, "ContactStatusID", "ContactCountryID", "ContactBounces", "ContactSalesForceLeadID") with
+        var job = TestData.Job(null, Email, Email, "ContactStateID", "ContactCountryID", "ContactBounces", "ContactSalesForceLeadID") with
         {
             File = new ImportFileDescriptor { Name = "contacts.csv", Size = 10, Fingerprint = "0a" },
         };

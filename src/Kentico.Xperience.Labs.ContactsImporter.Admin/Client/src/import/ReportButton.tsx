@@ -5,7 +5,7 @@ import {
   Spacing,
   Stack,
 } from "@kentico/xperience-admin-components";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { downloadReport, saveBlob } from "../process/report-download";
 import { Commands } from "../shared/commands";

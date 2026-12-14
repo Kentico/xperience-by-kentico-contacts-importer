@@ -6,7 +6,7 @@ import {
   CalloutType,
   Spacing,
 } from "@kentico/xperience-admin-components";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ExecuteCommand, RunningImportDto } from "../shared/commands";
 import { useText } from "../shared/i18n";

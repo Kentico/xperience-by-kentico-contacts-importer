@@ -11,7 +11,6 @@ import {
   Spacing,
   Stack,
 } from "@kentico/xperience-admin-components";
-import React from "react";
 
 import type { ExecuteCommand, FieldDto } from "../shared/commands";
 

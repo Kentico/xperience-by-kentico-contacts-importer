@@ -10,7 +10,8 @@ import {
   Row,
   Spacing,
 } from "@kentico/xperience-admin-components";
-import React, { useEffect, useMemo, useState } from "react";
+import type React from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Commands } from "../shared/commands";
 import type {

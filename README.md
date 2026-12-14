@@ -50,7 +50,7 @@ Some behavior is intentional, for speed on large files. Details: [Limitations an
 - Contacts are written with set-based SQL: per-object event handlers, automation triggers and contact group recalculation do not run for imported contacts. Recalculate contact groups after an import.
 - Caches are cleared by type keys, and fully only when an import completes. After a cancelled or failed import, clear the cache in the System application. Custom caches keyed only per contact stay stale until they expire.
 - Clean data is expected: duplicate rows are applied in file order (last non-empty value wins). Rows without a valid match value are always skipped.
-- Reference fields (country, state, contact status, owner) take IDs, not names.
+- Reference fields (country, state, owner) take IDs, not names.
 - The browser tab drives the import: closing it pauses the import. Do not import during deployments.
 - Only one import run at a time: a confirmed run that has not ended (also when paused) blocks the runs of other imports. Checks (dry runs) are not blocked.
 - Contacts added to a recipient list get no double opt-in email. Bounce records are never changed.
@@ -64,7 +64,8 @@ Some behavior is intentional, for speed on large files. Details: [Limitations an
 
 | Xperience Version | Library Version                                 | Package ID                                      |
 | ----------------- | ----------------------------------------------- | ----------------------------------------------- |
-| >= 31.10.3        | >= 1.0.0-prerelease-6                           | `Kentico.Xperience.Labs.ContactsImporter.Admin` |
+| >= 32.0.0         | >= 1.0.0-prerelease-7                           | `Kentico.Xperience.Labs.ContactsImporter.Admin` |
+| 31.10.3 - 31.x    | 1.0.0-prerelease-6                              | `Kentico.Xperience.Labs.ContactsImporter.Admin` |
 | >= 31.0.1         | 1.0.0-prerelease-4 - 1.0.0-prerelease-5 (final) | `Kentico.Xperience.Contacts.Importer`           |
 | 30.5.1 - 31.0.0   | 1.0.0-prerelease-3                              | `Kentico.Xperience.Contacts.Importer`           |
 

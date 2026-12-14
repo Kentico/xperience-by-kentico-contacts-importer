@@ -55,7 +55,7 @@ The largest file allowed is set by the administrator (5 GB by default).
   - Other match fields are trimmed; letter case is kept. Matching by a field other than email can be slow on large contact tables; ask a developer to [add an index](./Setup.md#index-for-a-custom-match-field).
 - **Date format in the file**: year first (`2026-01-31`), day first (`31/01/2026`) or month first (`01/31/2026`). Year-first dates are always accepted. Rows with a date that cannot be read are skipped. Dates and times are stored as written in the file: there is no time zone conversion.
 - Yes/no fields accept `1`, `true`, `yes` and `0`, `false`, `no`.
-- Fields that point to another object (country, state, contact status, owner, …) take the object's ID, not its name. A row with an ID that does not exist is skipped.
+- Fields that point to another object (country, state, owner, …) take the object's ID, not its name. A row with an ID that does not exist is skipped.
 - **Consent columns (optional)**: a **Consent given** column (yes = `y`, `yes`, `true`, `1`, `x`) and a **Consent date** column. See [Consent agreements](#consent-agreements).
 
 Once the upload has started, the File, Map and Upload steps are locked. To use another file or another mapping, start a new import.
