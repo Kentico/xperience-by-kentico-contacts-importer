@@ -64,7 +64,7 @@ Some behavior is intentional, for speed on large files. Details: [Limitations an
 
 | Xperience Version | Library Version                                 | Package ID                                      |
 | ----------------- | ----------------------------------------------- | ----------------------------------------------- |
-| >= 32.0.0         | >= 1.0.0-prerelease-7                           | `Kentico.Xperience.Labs.ContactsImporter.Admin` |
+| >= 32.0.0         | >= 1.0.0                                        | `Kentico.Xperience.Labs.ContactsImporter.Admin` |
 | 31.10.3 - 31.x    | 1.0.0-prerelease-6                              | `Kentico.Xperience.Labs.ContactsImporter.Admin` |
 | >= 31.0.1         | 1.0.0-prerelease-4 - 1.0.0-prerelease-5 (final) | `Kentico.Xperience.Contacts.Importer`           |
 | 30.5.1 - 31.0.0   | 1.0.0-prerelease-3                              | `Kentico.Xperience.Contacts.Importer`           |
@@ -79,7 +79,7 @@ Some behavior is intentional, for speed on large files. Details: [Limitations an
 Add the package to your application using the .NET CLI.
 
 ```powershell
-dotnet add package --prerelease Kentico.Xperience.Labs.ContactsImporter.Admin
+dotnet add package Kentico.Xperience.Labs.ContactsImporter.Admin
 ```
 
 ## Quick Start

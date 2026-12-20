@@ -21,7 +21,7 @@ The file is read in the browser. Only the mapped columns are uploaded, and the s
 Add the package to your application:
 
 ```powershell
-dotnet add package --prerelease Kentico.Xperience.Labs.ContactsImporter.Admin
+dotnet add package Kentico.Xperience.Labs.ContactsImporter.Admin
 ```
 
 ## Registration
