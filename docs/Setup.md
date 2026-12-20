@@ -5,7 +5,7 @@ How to install and configure the Contacts Importer. For marketers, see [Import c
 ## Install the package
 
 ```powershell
-dotnet add package --prerelease Kentico.Xperience.Labs.ContactsImporter.Admin
+dotnet add package Kentico.Xperience.Labs.ContactsImporter.Admin
 ```
 
 Register the services in `Program.cs`:
