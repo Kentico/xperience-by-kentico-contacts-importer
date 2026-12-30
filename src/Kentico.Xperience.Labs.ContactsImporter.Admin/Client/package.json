@@ -21,10 +21,10 @@
   "dependencies": {
     "@kentico/xperience-admin-base": "32.0.0",
     "@kentico/xperience-admin-components": "32.0.0",
-    "i18next": "27.2.16",
+    "i18next": "27.2.17",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-i18next": "18.0.4",
+    "react-i18next": "18.0.5",
     "react-router": "7.18.8"
   },
   "devDependencies": {
@@ -40,14 +40,14 @@
     "babel-loader": "10.1.1",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0",
-    "vite": "8.4.4",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.6",
     "vitest": "5.1.2",
-    "webpack": "5.114.1",
-    "webpack-cli": "7.3.3",
+    "webpack": "5.114.4",
+    "webpack-cli": "7.3.4",
     "webpack-dev-server": "6.4.1"
   },
   "overrides": {
