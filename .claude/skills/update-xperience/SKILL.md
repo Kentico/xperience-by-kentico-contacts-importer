@@ -43,6 +43,8 @@ Done when every MCP server in the target file exists in the root file, the Manag
 
 Skip when DancingGoat was not updated.
 
+Check `Sql:UseExistingServer` first (`dotnet user-secrets list --project examples/AppHost`, else `examples/AppHost/appsettings.json`). When it is `false`, DancingGoat runs on Aspire's database container, and the connection string in `examples/DancingGoat/appsettings.json` points at another server, or none: skip the recreate below. The next `aspire run` updates the container database in place (`database-init` runs with `-IfNotReady`).
+
 After confirming the target in `examples/DancingGoat/appsettings.json` is the intended local database, ask the user to confirm dropping and recreating it. Then run `./scripts/Initialize-Database.ps1 -Recreate`. The script reads the SQL server, database, and authentication details from the existing `CMSConnectionString`, restores the dbmanager tool, and invokes `kentico-xperience-dbmanager` with `--recreate-existing-database`. Do not run this against a shared or production database.
 
 Done when the script exits 0 and the database is recreated for the target Xperience version.
